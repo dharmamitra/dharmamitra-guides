@@ -184,8 +184,89 @@ curl -X POST https://dharmamitra.org/api-search/primary/ \
 
 ---
 
+## DharmaNexus — intertextuality
+
+Where search finds passages by *meaning*, **DharmaNexus** tells you, once you already *have* a
+passage or a whole text, exactly what else in the canon it overlaps with — segment by segment,
+across Sanskrit, Pāli, Tibetan and Chinese. Base path: `https://dharmamitra.org/api-db`.
+
+### Corpus map — `GET /api-db/menudata/`
+
+The `collection → category → file` tree for one language. Use the `filename` values from here as
+inputs to the two endpoints below.
+
+| query parameter | values |
+|---|---|
+| `language` | `sa`, `pa`, `bo`, `zh` |
+
+```bash
+curl 'https://dharmamitra.org/api-db/menudata/?language=sa'
+```
+```json
+{"menudata": [
+  {"collection": "Buddhist_Scriptures", "collectiondisplayname": "Buddhist Scriptures",
+   "categories": [{"files": [{"filename": "SA_K01_bsu046_u", "displayName": "…"}]}]}
+]}
+```
+
+### Parallels for segments — `POST /api-db/matches/`
+
+Every stored parallel (aligned overlap) for one or more segment IDs.
+
+```bash
+curl -X POST https://dharmamitra.org/api-db/matches/ \
+  -H 'Content-Type: application/json' \
+  -d '{"segment_nrs": ["SA_K02_sspp2_3u:7287", "SA_K02_sspp2_3u:7288"]}'
+```
+```json
+{"matches": [
+  {
+    "id": "SA_K02_sspp2_3u_7286_SA_K02_sspp2_4u_9890",
+    "root_segnr": ["SA_K02_sspp2_3u:7286", "SA_K02_sspp2_3u:7287"],
+    "par_segnr": ["SA_K02_sspp2_4u:9890"],
+    "root_text": "…", "par_text": "…"
+  }
+]}
+```
+
+### A text's intertextual table — `POST /api-db/table-view/table/`
+
+Every overlap between one text and the rest of the corpus. Filters are applied **server-side**.
+
+```bash
+curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "filename": "SA_T07_vakobhau",
+    "filters": {"par_length": 30, "score": 0, "languages": ["all"],
+                "include_files": [], "exclude_files": [],
+                "include_categories": [], "exclude_categories": [],
+                "include_collections": [], "exclude_collections": []},
+    "page": 0, "sort_method": "position", "folio": ""
+  }'
+```
+```json
+[
+  {"par_segnr_range": "SA_T07_vakobhk:1140–1141",
+   "par_full_names": {"display_name": "Vasubandhu: Abhidharmakośakārikā", "text_name": "SA_T07_vakobhk"}}
+]
+```
+
+!!! tip "Filters & pagination"
+    Prefer the server-side filters — `include_*`/`exclude_*` (JSON arrays of exact
+    filenames / categories / collections), `score` (0–100 min) and `par_length` (min length) —
+    over fetching everything. Results are **100 rows per page** (`page` is 0-indexed); page
+    through to completion for a whole-corpus survey. A wrong filter value is exact-match, so it
+    silently yields 0 rows — confirm IDs against `menudata` first.
+
+!!! info "Tooling"
+    A ready-made **Claude Code agent** that drives these endpoints (search, translation, OCR and
+    the DharmaNexus calls above) lives at
+    [github.com/dharmamitra/dharmamitra-claude-code-agent](https://github.com/dharmamitra/dharmamitra-claude-code-agent).
+
+---
+
 !!! info "More tools"
     Dharmamitra also offers the **Explore** research assistant, streaming **chat translation**
-    with grammatical explanation, **OCR** (Sanskrit, Tibetan, Chinese scripts), and the
-    **DharmaNexus** parallel database. Some of these require coordination for access — get in
-    touch via the project's contact channels if you'd like to build on them.
+    with grammatical explanation, and **OCR** (Sanskrit, Tibetan, Chinese scripts). Some of
+    these require coordination for access — get in touch via the project's contact channels.
