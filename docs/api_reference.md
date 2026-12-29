@@ -266,6 +266,68 @@ curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
 
 ---
 
+## Relations graph — authors, works & commentaries
+
+Dharmamitra's knowledge graph of who-wrote-what and what-comments-on-what across the canon:
+authors, works and their versions in each language, commentaries, related works, traditions,
+schools, collections and dates. Base path: `https://dharmamitra.org/api/relations`.
+
+### Resolve a query to scope — `POST /api/relations/resolve`
+
+Turns a free-text reference ("Vasubandhu's Abhidharmakośa in Tibetan", "Nyingma literature",
+"Taishō 1560") into the works / persons / traditions / schools / collections / periods it
+recognises, the DharmaNexus files they cover, and the leftover search terms. (This is what the
+Dharmamitra Explore planner uses internally.)
+
+```bash
+curl -X POST https://dharmamitra.org/api/relations/resolve \
+  -H 'Content-Type: application/json' \
+  -d '{"query": "Vasubandhu Abhidharmakośa in Tibetan"}'
+```
+```json
+{"matches": [{"type": "person", "label": "Vasubandhu"},
+             {"type": "work", "label": "Abhidharmakośakārikā"}],
+ "languages": ["bo"], "n_files": 3, "files": ["BO_T07_D4089", "…"], "terms": ""}
+```
+
+### Search works & persons by name — `GET /api/relations/search?q=`
+
+```bash
+curl 'https://dharmamitra.org/api/relations/search?q=Dignāga&limit=5'
+```
+Returns `{"works": [...], "persons": [...]}` of records whose names/aliases match.
+
+### A work's full record — `GET /api/relations/work/{id}`
+
+Authors & translators, versions per language, **commentaries**, related works and dates.
+
+```bash
+curl https://dharmamitra.org/api/relations/work/toh:D4089
+```
+```json
+{"label": "Abhidharmakośakārikā",
+ "langs": {"sa": ["SA_T07_vakobhk"], "bo": ["BO_T07_D4089"], "zh": ["ZH_T29_1560"], "en": ["…"]},
+ "people": [{"name": "Vasubandhu", "role": "author"}, {"name": "玄奘", "role": "translator"}],
+ "commentaries": ["toh:D4090", "toh:D4092", "…"],
+ "date": {"not_before": 329, "not_after": 447}}
+```
+
+### A person and their works — `GET /api/relations/person/{id}`
+
+Returns `{"id", "label", "works": [...]}`.
+
+### Browse scopes — `GET /api/relations/scopes` and `GET /api/relations/scope/{id}/files`
+
+List the traditions / schools / genres / collections the graph knows (≈140), and the files in
+any one of them.
+
+```bash
+curl https://dharmamitra.org/api/relations/scopes
+curl 'https://dharmamitra.org/api/relations/scope/school:dzogchen/files'
+```
+
+---
+
 !!! info "More tools"
     Dharmamitra also offers the **Explore** research assistant, streaming **chat translation**
     with grammatical explanation, and **OCR** (Sanskrit, Tibetan, Chinese scripts). Some of
