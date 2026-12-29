@@ -1,13 +1,13 @@
 ---
 title: API Reference
-description: Public HTTP API for Dharmamitra's NLP tools — grammatical analysis and tagging for Sanskrit, Tibetan and Classical Chinese, kundoku, translation, and parallel-passage search.
+description: Public HTTP API for Dharmamitra's tools — translation, lexical/semantic/regex search, grammatical tagging for Sanskrit, Tibetan and Classical Chinese, dictionary lookup, kundoku, the relations graph and the DharmaNexus intertextuality database.
 ---
 
 # API Reference
 
-Dharmamitra's core language tools are available as a **public HTTP API**. The endpoints
-on this page are **open** — no API key is required — so you can call them directly from a
-script, a notebook, or the browser.
+Dharmamitra's core language tools are available as a **public HTTP API**. The endpoints on
+this page are **open** — no API key is required — so you can call them directly from a script,
+a notebook, or the browser.
 
 !!! note "Conventions"
     - **Base URL:** `https://dharmamitra.org`
@@ -15,126 +15,7 @@ script, a notebook, or the browser.
     - **No authentication** is required for the endpoints documented here.
     - **CORS** is enabled (`Access-Control-Allow-Origin: *`), so they work from browser JavaScript.
     - Requests are **rate-limited per IP** — please batch where an endpoint accepts a list,
-      and be considerate (several of these are backed by GPU models).
-
----
-
-## Grammatical analysis & tagging
-
-Word segmentation and part-of-speech tagging for the classical languages. Each tagger is a
-dedicated model; the request shape is the same (`{"texts": [...]}`), the response shape
-reflects each language's grammar.
-
-### Sanskrit — `POST /api/tagging/`
-
-Splits sandhi and segments a Sanskrit string into its underlying words.
-
-```bash
-curl -X POST https://dharmamitra.org/api/tagging/ \
-  -H 'Content-Type: application/json' \
-  -d '{"texts": ["buddho dharmaṃ deśayati"]}'
-```
-```json
-{"results": ["buddhaḥ_dharmam_deśayati_"]}
-```
-Words are returned separated by `_` (sandhi resolved to the underlying forms).
-
-### Tibetan — `POST /api/tagging-bo/`
-
-Segments Tibetan into words and tags each with its part of speech. Accepts Unicode (or Wylie)
-and returns both, plus a one-line bracketed annotation.
-
-```bash
-curl -X POST https://dharmamitra.org/api/tagging-bo/ \
-  -H 'Content-Type: application/json' \
-  -d '{"texts": ["བྱང་ཆུབ་སེམས་དཔའ་ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པ་ལ་སྤྱོད་པ།"]}'
-```
-```json
-[
-  {
-    "input": "བྱང་ཆུབ་སེམས་དཔའ་ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པ་ལ་སྤྱོད་པ།",
-    "wylie": "byang chub sems dpa' shes rab kyi pha rol tu phyin pa la spyod pa/",
-    "annotation": "[byang_chub_sems_dpa'/N] [shes_rab_kyi_pha_rol_tu_phyin_pa/N] la/C [spyod_pa/V] |/p",
-    "valid": true,
-    "sentences": [
-      {"words": [
-        {"wylie": "byang chub sems dpa'", "unicode": "བྱང་ཆུབ་སེམས་དཔའ", "pos": "N", "pos_name": "noun"},
-        {"wylie": "shes rab kyi pha rol tu phyin pa", "unicode": "ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པ", "pos": "N", "pos_name": "noun"}
-      ]}
-    ]
-  }
-]
-```
-
-### Classical Chinese — `POST /api/tagging-zh/`
-
-Punctuates, segments and POS-tags classical Chinese.
-
-```bash
-curl -X POST https://dharmamitra.org/api/tagging-zh/ \
-  -H 'Content-Type: application/json' \
-  -d '{"texts": ["爾時世尊告諸比丘"]}'
-```
-```json
-[
-  {
-    "input": "爾時世尊告諸比丘",
-    "sentences": [
-      {"text": "爾時，世尊告諸比丘：「",
-       "words": [
-         {"surface": "爾", "pos": "R", "pos_name": "pronoun"},
-         {"surface": "時", "pos": "N", "pos_name": "noun"},
-         {"surface": "世尊", "pos": "N", "pos_name": "noun"},
-         {"surface": "告", "pos": "V", "pos_name": "verb"},
-         {"surface": "諸", "pos": "L", "pos_name": "particle"},
-         {"surface": "比丘", "pos": "N", "pos_name": "noun"}
-       ]}
-    ]
-  }
-]
-```
-
----
-
-## Dictionary lookup — `GET /api-tagging/dictionary/search`
-
-Looks a Sanskrit headword up across Dharmamitra's bundled lexica. Returns one entry per
-matching dictionary; the `source` field names the lexicon and `entry_html` is the formatted
-entry.
-
-| query parameter | notes |
-|---|---|
-| `query` | **required** — the headword / lemma to look up |
-
-```bash
-curl 'https://dharmamitra.org/api-tagging/dictionary/search?query=dharma'
-```
-```json
-{"results": [
-  {
-    "lemma": "dharma",
-    "source": "Edgerton's Buddhist hybrid Sanskrit dictionary (1953)",
-    "entry_html": "<hom>1</hom> …"
-  }
-]}
-```
-
----
-
-## Kundoku (kanbun-kundoku) — `POST /api-search/kundoku/v1/annotate`
-
-Renders a classical-Chinese string as its Japanese *kundoku* reading — a reading method that
-disambiguates classical-Chinese word order and construal.
-
-```bash
-curl -X POST https://dharmamitra.org/api-search/kundoku/v1/annotate \
-  -H 'Content-Type: application/json' \
-  -d '{"input": "天命之謂性"}'
-```
-```json
-{"annotated_string": "天命は謂の性なり。"}
-```
-Input is limited to 100 Chinese characters per request.
+      and be considerate (several are backed by GPU models).
 
 ---
 
@@ -161,123 +42,151 @@ curl -X POST https://dharmamitra.org/api-search/cat-translate/v1/translate \
 
 ---
 
-## Parallel-passage search — `POST /api-search/primary/`
+## Search — `POST /api-search/primary/`
 
-Searches the Dharmamitra corpus (Sanskrit, Pāli, Tibetan, Chinese) for passages matching a
-query, semantically and/or lexically.
+Dharmamitra's main search engine over the corpus (Sanskrit, Pāli, Tibetan, Chinese) —
+**lexical, semantic, and regular-expression** search in one endpoint. Input may be IAST,
+Wylie, Devanagari or native Unicode (auto-detected).
 
 | field | notes |
 |---|---|
-| `search_input` | **required** — the query string |
-| `filter_source_language` | `sa`, `pa`, `bo`, `zh`, or `auto` (default) |
-| `search_type` | `semantic` (default) or `lexical` |
+| `search_input` | **required** — the query string (or a regular expression, see `regex`) |
+| `search_type` | `semantic` (default, meaning-based) · `regular` (lexical / keyword) · `semantic_only` |
+| `regex` | `true` to treat `search_input` as a **regular expression** (use with `search_type: "regular"`) |
+| `filter_source_language` | `sa`, `pa`, `bo`, `zh`, `all`, or `auto` (default) |
+| `input_encoding` | `auto` (default), `iast`, `wylie`, `dev`, `tibetan`, `hk` |
 | `max_depth` | number of candidates to consider (default 200) |
 
+**Semantic** (meaning-based) search:
 ```bash
 curl -X POST https://dharmamitra.org/api-search/primary/ \
   -H 'Content-Type: application/json' \
-  -d '{"search_input": "karuṇā", "filter_source_language": "sa", "max_depth": 5}'
+  -d '{"search_input": "compassion for all beings", "search_type": "semantic", "filter_source_language": "sa"}'
+```
+
+**Regular-expression** search:
+```bash
+curl -X POST https://dharmamitra.org/api-search/primary/ \
+  -H 'Content-Type: application/json' \
+  -d '{"search_input": "bodhicitt.", "search_type": "regular", "regex": true, "filter_source_language": "sa"}'
 ```
 ```json
-{"results": [{"id": "SA_XX_...:225", "query": "karuṇā", "...": "..."}]}
+{"results": [{"id": "SA_T06_asmahsuu:3979", "lang": "sa", "segmentnr": "SA_T06_asmahsuu:3979", "...": "..."}]}
 ```
 
 ---
 
-## DharmaNexus — intertextuality
+## Grammatical analysis & tagging
 
-Where search finds passages by *meaning*, **DharmaNexus** tells you, once you already *have* a
-passage or a whole text, exactly what else in the canon it overlaps with — segment by segment,
-across Sanskrit, Pāli, Tibetan and Chinese. Base path: `https://dharmamitra.org/api-db`.
+Word segmentation and part-of-speech tagging for the classical languages. Each tagger is a
+dedicated model; the request shape is the same (`{"texts": [...]}`), the response reflects
+each language's grammar.
 
-### Corpus map — `GET /api-db/menudata/`
+### Sanskrit — `POST /api/tagging/`
 
-The `collection → category → file` tree for one language. Use the `filename` values from here as
-inputs to the two endpoints below.
-
-| query parameter | values |
-|---|---|
-| `language` | `sa`, `pa`, `bo`, `zh` |
+Splits sandhi and segments a Sanskrit string into its underlying words.
 
 ```bash
-curl 'https://dharmamitra.org/api-db/menudata/?language=sa'
+curl -X POST https://dharmamitra.org/api/tagging/ \
+  -H 'Content-Type: application/json' \
+  -d '{"texts": ["buddho dharmaṃ deśayati"]}'
 ```
 ```json
-{"menudata": [
-  {"collection": "Buddhist_Scriptures", "collectiondisplayname": "Buddhist Scriptures",
-   "categories": [{"files": [{"filename": "SA_K01_bsu046_u", "displayName": "…"}]}]}
-]}
+{"results": ["buddhaḥ_dharmam_deśayati_"]}
 ```
 
-### Parallels for segments — `POST /api-db/matches/`
+### Tibetan — `POST /api/tagging-bo/`
 
-Every stored parallel (aligned overlap) for one or more segment IDs.
+Segments Tibetan into words and tags each with its part of speech. Accepts Unicode (or Wylie)
+and returns both, plus a bracketed annotation.
 
 ```bash
-curl -X POST https://dharmamitra.org/api-db/matches/ \
+curl -X POST https://dharmamitra.org/api/tagging-bo/ \
   -H 'Content-Type: application/json' \
-  -d '{"segment_nrs": ["SA_K02_sspp2_3u:7287", "SA_K02_sspp2_3u:7288"]}'
-```
-```json
-{"matches": [
-  {
-    "id": "SA_K02_sspp2_3u_7286_SA_K02_sspp2_4u_9890",
-    "root_segnr": ["SA_K02_sspp2_3u:7286", "SA_K02_sspp2_3u:7287"],
-    "par_segnr": ["SA_K02_sspp2_4u:9890"],
-    "root_text": "…", "par_text": "…"
-  }
-]}
-```
-
-### A text's intertextual table — `POST /api-db/table-view/table/`
-
-Every overlap between one text and the rest of the corpus. Filters are applied **server-side**.
-
-```bash
-curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "filename": "SA_T07_vakobhau",
-    "filters": {"par_length": 30, "score": 0, "languages": ["all"],
-                "include_files": [], "exclude_files": [],
-                "include_categories": [], "exclude_categories": [],
-                "include_collections": [], "exclude_collections": []},
-    "page": 0, "sort_method": "position", "folio": ""
-  }'
+  -d '{"texts": ["བྱང་ཆུབ་སེམས་དཔའ་ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པ་ལ་སྤྱོད་པ།"]}'
 ```
 ```json
 [
-  {"par_segnr_range": "SA_T07_vakobhk:1140–1141",
-   "par_full_names": {"display_name": "Vasubandhu: Abhidharmakośakārikā", "text_name": "SA_T07_vakobhk"}}
+  {
+    "input": "བྱང་ཆུབ་སེམས་དཔའ་…",
+    "wylie": "byang chub sems dpa' shes rab kyi pha rol tu phyin pa la spyod pa/",
+    "valid": true,
+    "sentences": [{"words": [
+      {"wylie": "byang chub sems dpa'", "unicode": "བྱང་ཆུབ་སེམས་དཔའ", "pos": "N", "pos_name": "noun"}
+    ]}]
+  }
 ]
 ```
 
-!!! tip "Filters & pagination"
-    Prefer the server-side filters — `include_*`/`exclude_*` (JSON arrays of exact
-    filenames / categories / collections), `score` (0–100 min) and `par_length` (min length) —
-    over fetching everything. Results are **100 rows per page** (`page` is 0-indexed); page
-    through to completion for a whole-corpus survey. A wrong filter value is exact-match, so it
-    silently yields 0 rows — confirm IDs against `menudata` first.
+### Classical Chinese — `POST /api/tagging-zh/`
 
-!!! info "Tooling"
-    A ready-made **Claude Code agent** that drives these endpoints (search, translation, OCR and
-    the DharmaNexus calls above) lives at
-    [github.com/dharmamitra/dharmamitra-claude-code-agent](https://github.com/dharmamitra/dharmamitra-claude-code-agent).
+Punctuates, segments and POS-tags classical Chinese.
+
+```bash
+curl -X POST https://dharmamitra.org/api/tagging-zh/ \
+  -H 'Content-Type: application/json' \
+  -d '{"texts": ["爾時世尊告諸比丘"]}'
+```
+```json
+[
+  {"input": "爾時世尊告諸比丘",
+   "sentences": [{"text": "爾時，世尊告諸比丘：「",
+     "words": [
+       {"surface": "世尊", "pos": "N", "pos_name": "noun"},
+       {"surface": "告", "pos": "V", "pos_name": "verb"},
+       {"surface": "比丘", "pos": "N", "pos_name": "noun"}
+     ]}]}
+]
+```
+
+---
+
+## Dictionary lookup — `GET /api-tagging/dictionary/search`
+
+Looks a Sanskrit headword up across the bundled lexica. Returns one entry per matching
+dictionary; `source` names the lexicon and `entry_html` is the formatted entry.
+
+| query parameter | notes |
+|---|---|
+| `query` | **required** — the headword / lemma to look up |
+
+```bash
+curl 'https://dharmamitra.org/api-tagging/dictionary/search?query=dharma'
+```
+```json
+{"results": [{"lemma": "dharma", "source": "Edgerton's Buddhist hybrid Sanskrit dictionary (1953)", "entry_html": "<hom>1</hom> …"}]}
+```
+
+---
+
+## Kundoku (kanbun-kundoku) — `POST /api-search/kundoku/v1/annotate`
+
+Renders a classical-Chinese string as its Japanese *kundoku* reading, disambiguating
+classical-Chinese word order and construal.
+
+```bash
+curl -X POST https://dharmamitra.org/api-search/kundoku/v1/annotate \
+  -H 'Content-Type: application/json' \
+  -d '{"input": "天命之謂性"}'
+```
+```json
+{"annotated_string": "天命は謂の性なり。"}
+```
+Input is limited to 100 Chinese characters per request.
 
 ---
 
 ## Relations graph — authors, works & commentaries
 
-Dharmamitra's knowledge graph of who-wrote-what and what-comments-on-what across the canon:
-authors, works and their versions in each language, commentaries, related works, traditions,
-schools, collections and dates. Base path: `https://dharmamitra.org/api/relations`.
+A knowledge graph of who-wrote-what and what-comments-on-what across the canon: authors,
+works and their versions in each language, commentaries, related works, traditions, schools,
+collections and dates. Base path: `https://dharmamitra.org/api/relations`.
 
-### Resolve a query to scope — `POST /api/relations/resolve`
+### Resolve a reference — `POST /api/relations/resolve`
 
 Turns a free-text reference ("Vasubandhu's Abhidharmakośa in Tibetan", "Nyingma literature",
 "Taishō 1560") into the works / persons / traditions / schools / collections / periods it
-recognises, the DharmaNexus files they cover, and the leftover search terms. (This is what the
-Dharmamitra Explore planner uses internally.)
+recognises, the files they cover, and the leftover search terms.
 
 ```bash
 curl -X POST https://dharmamitra.org/api/relations/resolve \
@@ -285,16 +194,12 @@ curl -X POST https://dharmamitra.org/api/relations/resolve \
   -d '{"query": "Vasubandhu Abhidharmakośa in Tibetan"}'
 ```
 ```json
-{"matches": [{"type": "person", "label": "Vasubandhu"},
-             {"type": "work", "label": "Abhidharmakośakārikā"}],
+{"matches": [{"type": "person", "label": "Vasubandhu"}, {"type": "work", "label": "Abhidharmakośakārikā"}],
  "languages": ["bo"], "n_files": 3, "files": ["BO_T07_D4089", "…"], "terms": ""}
 ```
 
-### Search works & persons by name — `GET /api/relations/search?q=`
+### Search works & persons — `GET /api/relations/search?q=`
 
-```bash
-curl 'https://dharmamitra.org/api/relations/search?q=Dignāga&limit=5'
-```
 Returns `{"works": [...], "persons": [...]}` of records whose names/aliases match.
 
 ### A work's full record — `GET /api/relations/work/{id}`
@@ -306,7 +211,7 @@ curl https://dharmamitra.org/api/relations/work/toh:D4089
 ```
 ```json
 {"label": "Abhidharmakośakārikā",
- "langs": {"sa": ["SA_T07_vakobhk"], "bo": ["BO_T07_D4089"], "zh": ["ZH_T29_1560"], "en": ["…"]},
+ "langs": {"sa": ["SA_T07_vakobhk"], "bo": ["BO_T07_D4089"], "zh": ["ZH_T29_1560"]},
  "people": [{"name": "Vasubandhu", "role": "author"}, {"name": "玄奘", "role": "translator"}],
  "commentaries": ["toh:D4090", "toh:D4092", "…"],
  "date": {"not_before": 329, "not_after": 447}}
@@ -327,6 +232,61 @@ curl 'https://dharmamitra.org/api/relations/scope/school:dzogchen/files'
 ```
 
 ---
+
+## DharmaNexus — intertextuality
+
+Once you have a passage or a whole text, DharmaNexus tells you exactly what else in the canon
+it overlaps with — segment by segment, across Sanskrit, Pāli, Tibetan and Chinese. Base path:
+`https://dharmamitra.org/api-db`.
+
+### Corpus map — `GET /api-db/menudata/`
+
+The `collection → category → file` tree for one language (`sa`, `pa`, `bo`, `zh`). Use the
+`filename` values from here as inputs to the two endpoints below.
+
+```bash
+curl 'https://dharmamitra.org/api-db/menudata/?language=sa'
+```
+
+### Parallels for segments — `POST /api-db/matches/`
+
+Every stored parallel (aligned overlap) for one or more segment IDs.
+
+```bash
+curl -X POST https://dharmamitra.org/api-db/matches/ \
+  -H 'Content-Type: application/json' \
+  -d '{"segment_nrs": ["SA_K02_sspp2_3u:7287", "SA_K02_sspp2_3u:7288"]}'
+```
+
+### A text's intertextual table — `POST /api-db/table-view/table/`
+
+Every overlap between one text and the rest of the corpus, with server-side filters.
+
+```bash
+curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "filename": "SA_T07_vakobhau",
+    "filters": {"par_length": 30, "score": 0, "languages": ["all"],
+                "include_files": [], "exclude_files": [],
+                "include_categories": [], "exclude_categories": [],
+                "include_collections": [], "exclude_collections": []},
+    "page": 0, "sort_method": "position", "folio": ""
+  }'
+```
+
+!!! tip "Filters & pagination"
+    Prefer the server-side filters — `include_*`/`exclude_*` (JSON arrays of exact
+    filenames / categories / collections), `score` (0–100 min) and `par_length` (min length) —
+    over fetching everything. Results are **100 rows per page** (`page` is 0-indexed); page
+    through to completion for a whole-corpus survey. Filter values are exact-match, so a wrong
+    id silently yields 0 rows — confirm it against `menudata` first.
+
+---
+
+!!! info "Tooling"
+    A ready-made **Claude Code agent** that drives these endpoints lives at
+    [github.com/dharmamitra/dharmamitra-claude-code-agent](https://github.com/dharmamitra/dharmamitra-claude-code-agent).
 
 !!! info "More tools"
     Dharmamitra also offers the **Explore** research assistant, streaming **chat translation**
