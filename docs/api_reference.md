@@ -26,10 +26,12 @@ language. Provide exactly one of the `input_*` fields.
 
 | field | values | default |
 |---|---|---|
-| `input_sanskrit` / `input_tibetan` / `input_chinese` / `input_pali` | source text | — |
+| `input_sanskrit` / `input_tibetan` / `input_chinese` / `input_pali` | source text (provide one) | — |
 | `target_language` | `english`, `chinese`, `japanese`, … | `english` |
 | `style_instruction` | `balanced`, `literal`, … | `balanced` |
-| `context` | optional surrounding text for disambiguation | — |
+| `context` | surrounding text for disambiguation | — |
+| `focus` | which part of the input to emphasise | `equal` |
+| `highlight_term` | a term to centre the translation/analysis on | — |
 
 ```bash
 curl -X POST https://dharmamitra.org/api-search/cat-translate/v1/translate \
@@ -124,8 +126,9 @@ curl -X POST https://dharmamitra.org/api/tagging/ \
 
 ### Tibetan — `POST /api/tagging-bo/`
 
-Segments Tibetan into words and tags each with its part of speech. Accepts Unicode (or Wylie)
-and returns both, plus a bracketed annotation.
+Segments Tibetan into words and tags each with its part of speech, returning both Unicode and
+Wylie plus a bracketed annotation. Input is Unicode by default; add `"input_encoding": "wylie"`
+to the body to pass Wylie.
 
 ```bash
 curl -X POST https://dharmamitra.org/api/tagging-bo/ \
@@ -176,9 +179,11 @@ dictionary; `source` names the lexicon and `entry_html` is the formatted entry.
 | query parameter | notes |
 |---|---|
 | `query` | **required** — the headword / lemma to look up |
+| `min_similarity` | 0–1 fuzzy-match threshold (lower = looser matching) |
+| `max_results` | cap on the number of entries returned |
 
 ```bash
-curl 'https://dharmamitra.org/api-tagging/dictionary/search?query=dharma'
+curl 'https://dharmamitra.org/api-tagging/dictionary/search?query=dharma&max_results=20'
 ```
 ```json
 {"results": [{"lemma": "dharma", "source": "Edgerton's Buddhist hybrid Sanskrit dictionary (1953)", "entry_html": "<hom>1</hom> …"}]}
@@ -279,10 +284,17 @@ curl 'https://dharmamitra.org/api-db/menudata/?language=sa'
 
 Every stored parallel (aligned overlap) for one or more segment IDs.
 
+| field | notes |
+|---|---|
+| `segment_nrs` | **required** — array of segment IDs |
+| `cross_language_only` | bool — return only parallels in a *different* language from the query segment |
+| `target_languages` | array — restrict parallels to these languages (e.g. `["bo","zh"]`) |
+
 ```bash
 curl -X POST https://dharmamitra.org/api-db/matches/ \
   -H 'Content-Type: application/json' \
-  -d '{"segment_nrs": ["SA_K02_sspp2_3u:7287", "SA_K02_sspp2_3u:7288"]}'
+  -d '{"segment_nrs": ["SA_K02_sspp2_3u:7287", "SA_K02_sspp2_3u:7288"],
+       "cross_language_only": true, "target_languages": ["bo", "zh"]}'
 ```
 
 ### A text's intertextual table — `POST /api-db/table-view/table/`
@@ -306,8 +318,9 @@ curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
     Prefer the server-side filters — `include_*`/`exclude_*` (JSON arrays of exact
     filenames / categories / collections), `score` (0–100 min) and `par_length` (min length) —
     over fetching everything. Results are **100 rows per page** (`page` is 0-indexed); page
-    through to completion for a whole-corpus survey. Filter values are exact-match, so a wrong
-    id silently yields 0 rows — confirm it against `menudata` first.
+    through to completion for a whole-corpus survey (or pass `"skip_pagination": true` to get
+    every row in one response). Filter values are exact-match, so a wrong id silently yields 0
+    rows — confirm it against `menudata` first.
 
 ---
 
