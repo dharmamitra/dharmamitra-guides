@@ -105,6 +105,49 @@ curl -X POST https://dharmamitra.org/api-search/primary/ \
 
 ---
 
+## OCR — `POST /api-search/ocr/` (async)
+
+High-quality OCR for Tibetan (dbu-can and dbu-med, pecha and modern print) and for Sanskrit /
+Indic-script material. You upload one file and then poll for the result — the job runs
+server-side (a page takes a few seconds; a long PDF, several minutes).
+
+**1. Submit** a multipart upload of one PDF / JPEG / PNG / WebP. Options are query parameters:
+
+| query parameter | values | default |
+|---|---|---|
+| `model` | `auto` · `bdrc-mitra` (Tibetan) · `surya-mitra` (Sanskrit / Indic) | `auto` — detects the script per page and picks |
+| `transliterate_tibetan_to_wylie` | `true` / `false` — return Tibetan as Wylie | `false` |
+| `transliterate_devanagari_to_iast` | `true` / `false` — return Devanāgarī as IAST | `false` |
+| `instruction` | free-form note to the OCR (≤ 1000 chars) | — |
+
+```bash
+curl -X POST 'https://dharmamitra.org/api-search/ocr/?model=auto' \
+  -F 'file=@scan.pdf;type=application/pdf'
+```
+```json
+{"job_id": "c31ef403566643cb8cc009c52f6bb9d9"}
+```
+
+**2. Poll** `GET /api-search/ocr/status/{job_id}` until `status` is `done` (or `failed`):
+
+```bash
+curl https://dharmamitra.org/api-search/ocr/status/c31ef403566643cb8cc009c52f6bb9d9
+```
+```json
+{"status": "processing", "pages_processed": 3, "total_pages": 12}
+```
+
+When `status` is `done` the recognised text is in `result.extracted_text` (or fetch it from
+`GET /api-search/ocr/result/{job_id}`). Cancel a running job with
+`POST /api-search/ocr/cancel/{job_id}`.
+
+!!! note "Limits"
+    One file per request (PDF, JPEG, PNG or WebP), up to ~200 pages (Tibetan) — split longer
+    PDFs and run the parts in sequence. At most **two jobs at a time per IP**, so don't launch
+    runs in parallel.
+
+---
+
 ## Grammatical analysis & tagging
 
 Word segmentation and part-of-speech tagging for the classical languages. Each tagger is a
@@ -329,6 +372,6 @@ curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
     [github.com/dharmamitra/dharmamitra-claude-code-agent](https://github.com/dharmamitra/dharmamitra-claude-code-agent).
 
 !!! info "More tools"
-    Dharmamitra also offers the **Explore** research assistant, streaming **chat translation**
-    with grammatical explanation, and **OCR** (Sanskrit, Tibetan, Chinese scripts). Some of
-    these require coordination for access — get in touch via the project's contact channels.
+    Dharmamitra also offers the **Explore** research assistant and streaming **chat
+    translation** with grammatical explanation. Some of these require coordination for access —
+    get in touch via the project's contact channels.
