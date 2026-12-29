@@ -44,18 +44,43 @@ curl -X POST https://dharmamitra.org/api-search/cat-translate/v1/translate \
 
 ## Search — `POST /api-search/primary/`
 
-Dharmamitra's main search engine over the corpus (Sanskrit, Pāli, Tibetan, Chinese) —
-**lexical, semantic, and regular-expression** search in one endpoint. Input may be IAST,
-Wylie, Devanagari or native Unicode (auto-detected).
+Dharmamitra's main search engine over the corpus (Sanskrit, Pāli, Tibetan, Chinese): one
+endpoint covering **semantic**, **lexical/keyword**, **literal/phrase** and **regular-expression**
+search, with rich scoping and cross-language parallels. Input may be IAST, Wylie, Devanagari or
+native Unicode — auto-detected, or forced with `input_encoding`.
+
+**Query mode**
+
+| field | values | notes |
+|---|---|---|
+| `search_input` | string | **required.** The query — or a regular expression when `regex: true`. |
+| `search_type` | `semantic` (default) · `regular` · `semantic_only` | `semantic` = meaning-based (embeddings); `regular` = lexical/keyword. |
+| `regex` | bool, default `false` | treat `search_input` as a regular expression (use with `search_type: "regular"`). |
+| `literal` · `literal_min_coverage` | bool · 0–1 (default 0.6) | require (near-)literal phrase matches at ≥ this token coverage. |
+| `semantic_type` | `both` (default) · `paragraph` | granularity of semantic matching. |
+| `input_encoding` | `auto` (default) · `iast` · `wylie` · `dev` · `tibetan` · `hk` | transliteration of the input. |
+
+**Scope & filters**
 
 | field | notes |
 |---|---|
-| `search_input` | **required** — the query string (or a regular expression, see `regex`) |
-| `search_type` | `semantic` (default, meaning-based) · `regular` (lexical / keyword) · `semantic_only` |
-| `regex` | `true` to treat `search_input` as a **regular expression** (use with `search_type: "regular"`) |
-| `filter_source_language` | `sa`, `pa`, `bo`, `zh`, `all`, or `auto` (default) |
-| `input_encoding` | `auto` (default), `iast`, `wylie`, `dev`, `tibetan`, `hk` |
-| `max_depth` | number of candidates to consider (default 200) |
+| `filter_source_language` | `sa` · `pa` · `bo` · `zh` · `all` · `auto` (default) — language of passages to search. |
+| `filter_target_language` | `sa` · `pa` · `bo` · `zh` · `all` (default) — language of parallels/translations to return. |
+| `source_filters.include_files` | restrict to specific text files, e.g. `["SA_T07_vakobhk"]`. |
+| `source_filters.include_categories` | restrict to categories / sections. |
+| `source_filters.include_collections` | restrict to collections / canons, e.g. `["Kangyur"]`. |
+| `source_filters.segmentnr` | fetch one **specific segment** directly, e.g. `"SA_T07_vakobhk:0"`. |
+| `source_filters.time_filter` | `{"not_before": <year>, "not_after": <year>, "include_undated": bool}` — restrict by composition date. |
+
+**Output & ranking**
+
+| field | notes |
+|---|---|
+| `expand_parallels` | bool — also return each hit's cross-language parallels. |
+| `do_ranking` | bool, default `true` — relevance re-ranking of results. |
+| `lexical_normalization` | normalization level applied for fuzzy lexical matching. |
+| `max_depth` · `max_results` | candidates considered (default 200) · results returned. |
+| `include_external_links` | bool — attach external catalogue links (BDRC, 84000, …). |
 
 **Semantic** (meaning-based) search:
 ```bash
@@ -64,11 +89,13 @@ curl -X POST https://dharmamitra.org/api-search/primary/ \
   -d '{"search_input": "compassion for all beings", "search_type": "semantic", "filter_source_language": "sa"}'
 ```
 
-**Regular-expression** search:
+**Regular-expression** search, scoped to specific texts:
 ```bash
 curl -X POST https://dharmamitra.org/api-search/primary/ \
   -H 'Content-Type: application/json' \
-  -d '{"search_input": "bodhicitt.", "search_type": "regular", "regex": true, "filter_source_language": "sa"}'
+  -d '{"search_input": "bodhicitt.", "search_type": "regular", "regex": true,
+       "filter_source_language": "sa",
+       "source_filters": {"include_files": ["SA_T06_asmahsuu"]}}'
 ```
 ```json
 {"results": [{"id": "SA_T06_asmahsuu:3979", "lang": "sa", "segmentnr": "SA_T06_asmahsuu:3979", "...": "..."}]}
