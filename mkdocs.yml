@@ -24,6 +24,7 @@ nav:
     - 'OCR': 'mitra_tools/ocr.md'
     - 'Search': 'mitra_tools/search.md'
     - 'Deep Research': 'mitra_tools/deep_research.md'
+  - 'API Reference': 'api_reference.md'
   - 'MITRA Browser Extensions': 'mitra_browser_extensions.md'
   - 'MITRA Dictionaries': 'mitra_dictionaries.md'
   - 'MITRA Emacs Extensions': 'emacs_extensions.md' 
@@ -39,4 +40,5 @@ nav:
 extra_css:
   - stylesheets/extra.css
 markdown_extensions:
-  - meta 
+  - meta
+  - admonition
