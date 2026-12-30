@@ -9,6 +9,11 @@ Dharmamitra's core language tools are available as a **public HTTP API**. The en
 this page are **open** — no API key is required — so you can call them directly from a script,
 a notebook, or the browser.
 
+Several of these tools (translation, grammatical tagging, OCR) are also released as
+**open-weight models** — see the per-tool "run it locally" notes. On any machine with an Apple
+**M1 (or newer)** or a **GPU**, running the model locally is faster than this hosted API, so
+prefer local inference for batch or latency-sensitive work.
+
 !!! note "Conventions"
     - **Base URL:** `https://dharmamitra.org`
     - All endpoints accept and return `application/json`.
@@ -41,6 +46,12 @@ curl -X POST https://dharmamitra.org/api-search/cat-translate/v1/translate \
 ```json
 {"translation": "*Dharma* protects those who protect it."}
 ```
+
+!!! tip "Open weights — run it locally"
+    The MITRA translation models are openly released at
+    [huggingface.co/buddhist-nlp](https://huggingface.co/buddhist-nlp). For batch or
+    latency-sensitive work you can run them yourself: on any machine with an Apple **M1 (or
+    newer)** or a **GPU**, local inference is faster than this hosted API.
 
 ---
 
@@ -146,6 +157,14 @@ When `status` is `done` the recognised text is in `result.extracted_text` (or fe
     PDFs and run the parts in sequence. At most **two jobs at a time per IP**, so don't launch
     runs in parallel.
 
+!!! tip "Open weights — run it locally"
+    Both OCR engines are openly released:
+    **Tibetan** → [huggingface.co/BDRC/tibetan-ocr](https://huggingface.co/BDRC/tibetan-ocr);
+    **Sanskrit / Indic (OCR + HTR)** →
+    [github.com/dharmamitra/mitra-sanskrit-ocr-htr](https://github.com/dharmamitra/mitra-sanskrit-ocr-htr).
+    On any machine with an Apple **M1 (or newer)** or a **GPU**, local OCR is faster than this
+    hosted API — prefer it for bulk digitisation.
+
 ---
 
 ## Grammatical analysis & tagging
@@ -153,6 +172,11 @@ When `status` is `done` the recognised text is in `result.extracted_text` (or fe
 Word segmentation and part-of-speech tagging for the classical languages. Each tagger is a
 dedicated model; the request shape is the same (`{"texts": [...]}`), the response reflects
 each language's grammar.
+
+!!! tip "Open weights — run it locally"
+    The segmentation / POS-tagging models are openly released at
+    [huggingface.co/buddhist-nlp](https://huggingface.co/buddhist-nlp). On any machine with an
+    Apple **M1 (or newer)** or a **GPU**, running them locally is faster than this hosted API.
 
 ### Sanskrit — `POST /api/tagging/`
 
