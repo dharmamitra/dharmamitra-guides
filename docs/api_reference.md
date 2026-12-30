@@ -48,9 +48,9 @@ curl -X POST https://dharmamitra.org/api-search/cat-translate/v1/translate \
 ```
 
 !!! tip "Open weights — run it locally"
-    The MITRA translation models are openly released at
-    [huggingface.co/buddhist-nlp](https://huggingface.co/buddhist-nlp). For batch or
-    latency-sensitive work you can run them yourself: on any machine with an Apple **M1 (or
+    The translation model is
+    [`buddhist-nlp/mitra-qwen35-translate`](https://huggingface.co/buddhist-nlp/mitra-qwen35-translate).
+    For batch or latency-sensitive work, run it yourself: on any machine with an Apple **M1 (or
     newer)** or a **GPU**, local inference is faster than this hosted API.
 
 ---
@@ -159,9 +159,10 @@ When `status` is `done` the recognised text is in `result.extracted_text` (or fe
 
 !!! tip "Open weights — run it locally"
     Both OCR engines are openly released:
-    **Tibetan** → [huggingface.co/BDRC/tibetan-ocr](https://huggingface.co/BDRC/tibetan-ocr);
-    **Sanskrit / Indic (OCR + HTR)** →
-    [github.com/dharmamitra/mitra-sanskrit-ocr-htr](https://github.com/dharmamitra/mitra-sanskrit-ocr-htr).
+    **Tibetan** → [`BDRC/tibetan-ocr`](https://huggingface.co/BDRC/tibetan-ocr);
+    **Sanskrit / Indic** → [`buddhist-nlp/mitra-sanskrit-ocr`](https://huggingface.co/buddhist-nlp/mitra-sanskrit-ocr)
+    (quantised for local use: [`buddhist-nlp/mitra-sanskrit-ocr-gguf`](https://huggingface.co/buddhist-nlp/mitra-sanskrit-ocr-gguf);
+    training/HTR code: [`github.com/dharmamitra/mitra-sanskrit-ocr-htr`](https://github.com/dharmamitra/mitra-sanskrit-ocr-htr)).
     On any machine with an Apple **M1 (or newer)** or a **GPU**, local OCR is faster than this
     hosted API — prefer it for bulk digitisation.
 
@@ -174,9 +175,12 @@ dedicated model; the request shape is the same (`{"texts": [...]}`), the respons
 each language's grammar.
 
 !!! tip "Open weights — run it locally"
-    The segmentation / POS-tagging models are openly released at
-    [huggingface.co/buddhist-nlp](https://huggingface.co/buddhist-nlp). On any machine with an
-    Apple **M1 (or newer)** or a **GPU**, running them locally is faster than this hosted API.
+    The tagging models are openly released:
+    **Sanskrit** → [`buddhist-nlp/byt5-sanskrit`](https://huggingface.co/buddhist-nlp/byt5-sanskrit);
+    **Tibetan & Classical Chinese** (the joint tagger) →
+    [`buddhist-nlp/mitra-bo-zh-tagger`](https://huggingface.co/buddhist-nlp/mitra-bo-zh-tagger).
+    On any machine with an Apple **M1 (or newer)** or a **GPU**, running them locally is faster
+    than this hosted API.
 
 ### Sanskrit — `POST /api/tagging/`
 
