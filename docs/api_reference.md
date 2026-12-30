@@ -176,9 +176,8 @@ each language's grammar.
 
 !!! tip "Open weights — run it locally"
     The tagging models are openly released:
-    **Sanskrit** → [`buddhist-nlp/byt5-sanskrit`](https://huggingface.co/buddhist-nlp/byt5-sanskrit);
-    **Tibetan & Classical Chinese** (the joint tagger) →
-    [`buddhist-nlp/mitra-bo-zh-tagger`](https://huggingface.co/buddhist-nlp/mitra-bo-zh-tagger).
+    **Sanskrit** → [`github.com/dharmamitra/byt5-sanskrit-analyzers`](https://github.com/dharmamitra/byt5-sanskrit-analyzers);
+    **Tibetan** → [`buddhist-nlp/mmbert-tibetan-wylie-tagger`](https://huggingface.co/buddhist-nlp/mmbert-tibetan-wylie-tagger).
     On any machine with an Apple **M1 (or newer)** or a **GPU**, running them locally is faster
     than this hosted API.
 
