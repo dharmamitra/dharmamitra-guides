@@ -2,6 +2,10 @@
 
 *Chronological list of key peer‑reviewed outputs underpinning the project.*
 
+### 2027
+
+- **MITRA-lexicon: Lexica of attested translations from Sanskrit into English, Tibetan and Chinese.** *Sebastian Nehrdich, Kengo Harimoto, Sven Sellmer, Oliver Hellwig.* To appear in the *Proceedings of the International Sanskrit Computational Linguistics Symposium (ISCLS 2027)*. [arXiv](https://arxiv.org/abs/2610.25934)
+
 ### 2026
 
 - **MITRA-MT: Continued Pretraining, Parallel Corpus Mining, and Multi-Directional Machine Translation for Sanskrit, Tibetan, and Buddhist Chinese.** *Sebastian Nehrdich, Kurt Keutzer.* *Proceedings of the Eleventh Conference on Machine Translation (WMT 2026)*, Budapest. [PDF](https://sebastian-nehrdich.github.io/files/mitra-mt-wmt2026.pdf)
