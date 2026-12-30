@@ -1,60 +1,74 @@
 ## MITRA Dictionaries
 
-### Sanskrit-Tibetan
+MITRA's dictionaries are built automatically from parallel corpora: every term is backed by how it is actually rendered across Sanskrit, Pāli, Tibetan, Classical Chinese and English, with grammatical information and cited example passages traced to their source texts. They come in two forms:
 
-> Auto‑generated **Sanskrit ↔ Tibetan** dictionaries derived from 600 k parallel sentence pairs (≈ 4 million entries).
+- Ready-to-use StarDict / macOS dictionaries, for lookup in GoldenDict, SDCV and Dictionary.app.
+- The raw multilingual lexicon data (ndjson), for programmatic use.
 
-These StarDict format dictionaries are created from parallel sentence alignments to assist in research for Sanskrit<>Tibetan. They can be used with GoldenDict and other compatible viewers.
+Both are released openly on GitHub. The lexicon is also browsable online at [lexicon.dharmamitra.org](https://lexicon.dharmamitra.org/).
 
-- **Dictionaries Available:**
-  - **MITRA sa-bo:** Sanskrit to Tibetan dictionary
-    - **Download:** [mitra-dictionary-skt-tib.zip](https://dharmamitra.org/pub/dictionaries/mitra-dictionary-skt-tib.zip)
-  - **MITRA bo-sa:** Tibetan to Sanskrit dictionary
-    - **Download:** [mitra-dictionary-tib-skt.zip](https://dharmamitra.org/pub/dictionaries/mitra-dictionary-tib-skt.zip)
+### StarDict & macOS dictionaries
 
-**Format:** StarDict (works with GoldenDict, StarDict, SDCV)  
-**Size:** ~10 GB per direction after unzip  
-**License:** CC BY‑SA 4.0  
-**Where to Download:** See GitHub repository [dharmamitra‑stardict‑dictionaries ↗](https://github.com/dharmamitra/dharmamitra-stardict-dictionaries)  
+Repository: [dharmamitra/dharmamitra-stardict-dictionaries](https://github.com/dharmamitra/dharmamitra-stardict-dictionaries) — the full set of dictionaries, including the monolingual lexica with their rich entry summaries.
 
-**Warning:** Each dictionary will require more than 10GB of disk space after unzipping! These contain over 4m headword entries based on 600,000 parallel Sanskrit-Tibetan sentence pairs.
+The *MITRA Lexica* are single-language dictionaries, each with verb paradigms, cross-references, part-of-speech profiles, grammatical analyses, renderings in the other languages, and cited attestations:
 
-#### Features
+| Monolingual lexicon | Headwords |
+|---|---|
+| Sanskrit | 331,785 |
+| Tibetan | 237,545 |
+| Classical Chinese | 171,446 |
+| Pāli | 65,308 |
+
+Alongside them are directional term-to-term dictionaries between language pairs:
+
+- Sanskrit ↔ Tibetan
+- Sanskrit ↔ Classical Chinese
+- Classical Chinese ↔ Tibetan
+
+Format: StarDict (GoldenDict, SDCV) and native macOS `.dictionary` bundles.
+Size: monolingual lexica 36–384 MB, pairwise dictionaries 40–254 MB (compressed).
+License: CC BY-NC-SA 4.0.
+Download: from the [GitHub repository](https://github.com/dharmamitra/dharmamitra-stardict-dictionaries), or directly under `https://dharmamitra.org/pub/dictionaries/` (e.g. [mitra-dictionary-skt-tib.zip](https://dharmamitra.org/pub/dictionaries/mitra-dictionary-skt-tib.zip), [mitra-dictionary-tib-skt.zip](https://dharmamitra.org/pub/dictionaries/mitra-dictionary-tib-skt.zip)).
 
 ![Dharmamitra Sanskrit-Tibetan translation example](assets/screenshot-mitra-skt-tib.png)
 
-- Bilingual translations of terms and phrases automatically extracted from large sets of parallel sentence pairs
-- StarDict format compatible with many dictionary applications
-- Comprehensive coverage based on extensive parallel corpus
-
-#### Limitations
-
-- The phrase entries of the dictionaries are automatically generated, they are not manually checked and we don't claim that these are exhaustive resources
-- The boundary detection is not always reliable
-- These are not manually curated dictionaries, so use with caution!
-- The size is large with millions of entries based on more than 1.7m sentence pairs combined.
-
 #### Usage
 
-1. Download the desired dictionary files from the GitHub repository
-2. Unzip them to your favorite folder
-3. Install a StarDict-compatible dictionary viewer (like GoldenDict, StarDict, or SDCV)
-4. Add your favorite folder with the dictionary files to your viewer
-5. Start looking up terms!
+1. Download the dictionaries you want from the GitHub repository (or the links above).
+2. Unzip them into a folder.
+3. For GoldenDict or SDCV, add that folder to the viewer. On macOS, move the `.dictionary` bundle into `~/Library/Dictionaries/`.
+4. Start looking up terms.
 
-#### Compatible Software
+### Lexicon data
 
-These dictionaries work with:
-- **GoldenDict**
-- **StarDict**
-- **SDCV** (StarDict Console Version)
-- And other StarDict-compatible dictionary programs
+Repository: [dharmamitra/dharmamitra-lexicon](https://github.com/dharmamitra/dharmamitra-lexicon) — the multilingual dictionary data itself, which powers [lexicon.dharmamitra.org](https://lexicon.dharmamitra.org/).
 
+A lexicon of attested translations from Sanskrit, with every sense traced back to the specific sentence pairs it was extracted from. Coverage:
 
-**Note:** An Apple Dictionary compatible version is currently under preparation and will be released soon.
+- Sanskrit ↔ English
+- Sanskrit ↔ Tibetan
+- Sanskrit ↔ Classical Chinese
+- Classical Chinese ↔ Tibetan
 
-### Sanskrit-Chinese
+Scale: over 2.1 million headwords, 2.3 million senses and 10.4 million attestations.
 
-> **Note:** The Sanskrit ↔ Chinese dictionary is currently under preparation and will be coming soon.
+Format: line-delimited JSON (ndjson), zstd-compressed. Three files per language pair:
 
---- 
+- lexicon — headwords with senses ranked by frequency;
+- span — aligned word / compound spans;
+- alignment — the underlying sentence-pair alignments, with quality signals.
+
+Each entry carries its headword, ranked senses, and attestations (source sentence, translation, sentence IDs and character offsets). For example:
+
+```json
+{"sa": "kṛpā", "senses": [{"en": "mercy", "count": 151, "ex": ["…"]}]}
+```
+
+License: Sanskrit–English is CC BY-NC-ND 4.0 (complete) or CC BY-SA 4.0 (filtered); the other pairs are CC BY-SA 4.0; code is MIT. Download from the repository's GitHub releases.
+
+### Limitations
+
+- The entries are generated automatically from parallel-corpus alignments; they are not manually curated and are not claimed to be exhaustive.
+- Word and phrase boundary detection is not always reliable.
+- Use with appropriate caution, especially for the automatically generated phrase entries.
