@@ -5,21 +5,21 @@ description: Public HTTP API for Dharmamitra's tools — translation, lexical/se
 
 # API Reference
 
-Dharmamitra's core language tools are available as a **public HTTP API**. The endpoints on
-this page are **open** — no API key is required — so you can call them directly from a script,
+Dharmamitra's core language tools are available as a public HTTP API. The endpoints on
+this page are open — no API key is required — so you can call them directly from a script,
 a notebook, or the browser.
 
 Several of these tools (translation, grammatical tagging, OCR) are also released as
-**open-weight models** — see the per-tool "run it locally" notes. On any machine with an Apple
-**M1 (or newer)** or a **GPU**, running the model locally is faster than this hosted API, so
+open-weight models — see the per-tool "run it locally" notes. On any machine with an Apple
+M1 (or newer) or a GPU, running the model locally is faster than this hosted API, so
 prefer local inference for batch or latency-sensitive work.
 
 !!! note "Conventions"
-    - **Base URL:** `https://dharmamitra.org`
+    - Base URL: `https://dharmamitra.org`
     - All endpoints accept and return `application/json`.
-    - **No authentication** is required for the endpoints documented here.
-    - **CORS** is enabled (`Access-Control-Allow-Origin: *`), so they work from browser JavaScript.
-    - Requests are **rate-limited per IP** — please batch where an endpoint accepts a list,
+    - No authentication is required for the endpoints documented here.
+    - CORS is enabled (`Access-Control-Allow-Origin: *`), so they work from browser JavaScript.
+    - Requests are rate-limited per IP — please batch where an endpoint accepts a list,
       and be considerate (several are backed by GPU models).
 
 ---
@@ -50,30 +50,30 @@ curl -X POST https://dharmamitra.org/api-search/cat-translate/v1/translate \
 !!! tip "Open weights — run it locally"
     The translation model is
     [`buddhist-nlp/mitra-qwen35-translate`](https://huggingface.co/buddhist-nlp/mitra-qwen35-translate).
-    For batch or latency-sensitive work, run it yourself: on any machine with an Apple **M1 (or
-    newer)** or a **GPU**, local inference is faster than this hosted API.
+    For batch or latency-sensitive work, run it yourself: on any machine with an Apple M1 (or
+    newer) or a GPU, local inference is faster than this hosted API.
 
 ---
 
 ## Search — `POST /api-search/primary/`
 
 Dharmamitra's main search engine over the corpus (Sanskrit, Pāli, Tibetan, Chinese): one
-endpoint covering **semantic**, **lexical/keyword**, **literal/phrase** and **regular-expression**
+endpoint covering semantic, lexical/keyword, literal/phrase and regular-expression
 search, with rich scoping and cross-language parallels. Input may be IAST, Wylie, Devanagari or
 native Unicode — auto-detected, or forced with `input_encoding`.
 
-**Query mode**
+Query mode
 
 | field | values | notes |
 |---|---|---|
-| `search_input` | string | **required.** The query — or a regular expression when `regex: true`. |
+| `search_input` | string | required. The query — or a regular expression when `regex: true`. |
 | `search_type` | `semantic` (default) · `regular` · `semantic_only` | `semantic` = meaning-based (embeddings); `regular` = lexical/keyword. |
 | `regex` | bool, default `false` | treat `search_input` as a regular expression (use with `search_type: "regular"`). |
 | `literal` · `literal_min_coverage` | bool · 0–1 (default 0.6) | require (near-)literal phrase matches at ≥ this token coverage. |
 | `semantic_type` | `both` (default) · `paragraph` | granularity of semantic matching. |
 | `input_encoding` | `auto` (default) · `iast` · `wylie` · `dev` · `tibetan` · `hk` | transliteration of the input. |
 
-**Scope & filters**
+Scope & filters
 
 | field | notes |
 |---|---|
@@ -82,10 +82,10 @@ native Unicode — auto-detected, or forced with `input_encoding`.
 | `source_filters.include_files` | restrict to specific text files, e.g. `["SA_T07_vakobhk"]`. |
 | `source_filters.include_categories` | restrict to categories / sections. |
 | `source_filters.include_collections` | restrict to collections / canons, e.g. `["Kangyur"]`. |
-| `source_filters.segmentnr` | fetch one **specific segment** directly, e.g. `"SA_T07_vakobhk:0"`. |
+| `source_filters.segmentnr` | fetch one specific segment directly, e.g. `"SA_T07_vakobhk:0"`. |
 | `source_filters.time_filter` | `{"not_before": <year>, "not_after": <year>, "include_undated": bool}` — restrict by composition date. |
 
-**Output & ranking**
+Output & ranking
 
 | field | notes |
 |---|---|
@@ -95,14 +95,14 @@ native Unicode — auto-detected, or forced with `input_encoding`.
 | `max_depth` · `max_results` | candidates considered (default 200) · results returned. |
 | `include_external_links` | bool — attach external catalogue links (BDRC, 84000, …). |
 
-**Semantic** (meaning-based) search:
+Semantic (meaning-based) search:
 ```bash
 curl -X POST https://dharmamitra.org/api-search/primary/ \
   -H 'Content-Type: application/json' \
   -d '{"search_input": "compassion for all beings", "search_type": "semantic", "filter_source_language": "sa"}'
 ```
 
-**Regular-expression** search, scoped to specific texts:
+Regular-expression search, scoped to specific texts:
 ```bash
 curl -X POST https://dharmamitra.org/api-search/primary/ \
   -H 'Content-Type: application/json' \
@@ -118,17 +118,17 @@ curl -X POST https://dharmamitra.org/api-search/primary/ \
 
 ## Embeddings — `POST /api-aligner/embed-sentences/`
 
-A good general-purpose sentence-embedding model for **semantic similarity search**, both
-**monolingual and multilingual**, across all four languages (Sanskrit, Pāli, Tibetan, Classical
+A good general-purpose sentence-embedding model for semantic similarity search, both
+monolingual and multilingual, across all four languages (Sanskrit, Pāli, Tibetan, Classical
 Chinese) as well as English. Encode a batch of sentences into dense vectors and compare them by
 cosine similarity — for your own search index, clustering, deduplication, or bitext alignment.
 Vectors are L2-normalised (so a dot product *is* the cosine similarity); the hosted model returns
-**4096-dimensional** embeddings.
+4096-dimensional embeddings.
 
 | field | values | notes |
 |---|---|---|
-| `sentences` | array of `{text, language}` | **required.** `language` ∈ `sa` · `pa` · `bo` · `zh` · `en` · `hi`. **Public cap: 10 sentences per request.** |
-| `is_query` | bool | **required.** `true` for a search query (uses the asymmetric query-side prompt), `false` for passages you intend to index. |
+| `sentences` | array of `{text, language}` | required. `language` ∈ `sa` · `pa` · `bo` · `zh` · `en` · `hi`. Public cap: 10 sentences per request. |
+| `is_query` | bool | required. `true` for a search query (uses the asymmetric query-side prompt), `false` for passages you intend to index. |
 | `model` | query parameter, default `qwen35mitra` | the embedding model (the default returns 4096-d vectors). |
 
 ```bash
@@ -143,17 +143,17 @@ curl -X POST https://dharmamitra.org/api-aligner/embed-sentences/ \
 ```
 
 !!! note "Public limits"
-    Public use is rate-limited to **20 requests/minute per IP** and **10 sentences per request**.
+    Public use is rate-limited to 20 requests/minute per IP and 10 sentences per request.
     For larger batches, run the open-weight model locally (below).
 
 !!! tip "Open weights — run it locally"
-    The hosted API serves the **9B** model; smaller and task-specific variants are also published:
+    The hosted API serves the 9B model; smaller and task-specific variants are also published:
 
-    - [`buddhist-nlp/mitra-qwen35-embedder`](https://huggingface.co/buddhist-nlp/mitra-qwen35-embedder) — **9B**, the model behind this endpoint (4096-d).
-    - [`buddhist-nlp/mitra-qwen35-2b-embedder`](https://huggingface.co/buddhist-nlp/mitra-qwen35-2b-embedder) — a smaller **2B** version.
-    - [`buddhist-nlp/mitra-qwen35-2b-embedder-sentence-alignment`](https://huggingface.co/buddhist-nlp/mitra-qwen35-2b-embedder-sentence-alignment) — **2B**, specifically optimised for bitext alignment.
+    - [`buddhist-nlp/mitra-qwen35-embedder`](https://huggingface.co/buddhist-nlp/mitra-qwen35-embedder) — 9B, the model behind this endpoint (4096-d).
+    - [`buddhist-nlp/mitra-qwen35-2b-embedder`](https://huggingface.co/buddhist-nlp/mitra-qwen35-2b-embedder) — a smaller 2B version.
+    - [`buddhist-nlp/mitra-qwen35-2b-embedder-sentence-alignment`](https://huggingface.co/buddhist-nlp/mitra-qwen35-2b-embedder-sentence-alignment) — 2B, specifically optimised for bitext alignment.
 
-    On any machine with an Apple **M1 (or newer)** or a **GPU**, local inference is faster than this
+    On any machine with an Apple M1 (or newer) or a GPU, local inference is faster than this
     hosted API — and free of the public batch/rate caps.
 
 ---
@@ -164,7 +164,7 @@ High-quality OCR for Tibetan (dbu-can and dbu-med, pecha and modern print) and f
 Indic-script material. You upload one file and then poll for the result — the job runs
 server-side (a page takes a few seconds; a long PDF, several minutes).
 
-**1. Submit** a multipart upload of one PDF / JPEG / PNG / WebP. Options are query parameters:
+1. Submit a multipart upload of one PDF / JPEG / PNG / WebP. Options are query parameters:
 
 | query parameter | values | default |
 |---|---|---|
@@ -181,7 +181,7 @@ curl -X POST 'https://dharmamitra.org/api-search/ocr/?model=auto' \
 {"job_id": "c31ef403566643cb8cc009c52f6bb9d9"}
 ```
 
-**2. Poll** `GET /api-search/ocr/status/{job_id}` until `status` is `done` (or `failed`):
+2. Poll `GET /api-search/ocr/status/{job_id}` until `status` is `done` (or `failed`):
 
 ```bash
 curl https://dharmamitra.org/api-search/ocr/status/c31ef403566643cb8cc009c52f6bb9d9
@@ -196,16 +196,16 @@ When `status` is `done` the recognised text is in `result.extracted_text` (or fe
 
 !!! note "Limits"
     One file per request (PDF, JPEG, PNG or WebP), up to ~200 pages (Tibetan) — split longer
-    PDFs and run the parts in sequence. At most **two jobs at a time per IP**, so don't launch
+    PDFs and run the parts in sequence. At most two jobs at a time per IP, so don't launch
     runs in parallel.
 
 !!! tip "Open weights — run it locally"
     Both OCR engines are openly released:
-    **Tibetan** → [`BDRC/tibetan-ocr`](https://huggingface.co/BDRC/tibetan-ocr);
-    **Sanskrit / Indic** → [`buddhist-nlp/mitra-sanskrit-ocr`](https://huggingface.co/buddhist-nlp/mitra-sanskrit-ocr)
+    Tibetan → [`BDRC/tibetan-ocr`](https://huggingface.co/BDRC/tibetan-ocr);
+    Sanskrit / Indic → [`buddhist-nlp/mitra-sanskrit-ocr`](https://huggingface.co/buddhist-nlp/mitra-sanskrit-ocr)
     (quantised for local use: [`buddhist-nlp/mitra-sanskrit-ocr-gguf`](https://huggingface.co/buddhist-nlp/mitra-sanskrit-ocr-gguf);
     training/HTR code: [`github.com/dharmamitra/mitra-sanskrit-ocr-htr`](https://github.com/dharmamitra/mitra-sanskrit-ocr-htr)).
-    On any machine with an Apple **M1 (or newer)** or a **GPU**, local OCR is faster than this
+    On any machine with an Apple M1 (or newer) or a GPU, local OCR is faster than this
     hosted API — prefer it for bulk digitisation.
 
 ---
@@ -218,10 +218,10 @@ each language's grammar.
 
 !!! tip "Open weights — run it locally"
     The tagging models are openly released:
-    **Sanskrit** → [`github.com/dharmamitra/byt5-sanskrit-analyzers`](https://github.com/dharmamitra/byt5-sanskrit-analyzers);
-    **Tibetan** → [`buddhist-nlp/mmbert-tibetan-wylie-tagger`](https://huggingface.co/buddhist-nlp/mmbert-tibetan-wylie-tagger);
-    **Classical Chinese** → [`buddhist-nlp/roberta-classical-chinese-buddhist-tagger`](https://huggingface.co/buddhist-nlp/roberta-classical-chinese-buddhist-tagger).
-    On any machine with an Apple **M1 (or newer)** or a **GPU**, running them locally is faster
+    Sanskrit → [`github.com/dharmamitra/byt5-sanskrit-analyzers`](https://github.com/dharmamitra/byt5-sanskrit-analyzers);
+    Tibetan → [`buddhist-nlp/mmbert-tibetan-wylie-tagger`](https://huggingface.co/buddhist-nlp/mmbert-tibetan-wylie-tagger);
+    Classical Chinese → [`buddhist-nlp/roberta-classical-chinese-buddhist-tagger`](https://huggingface.co/buddhist-nlp/roberta-classical-chinese-buddhist-tagger).
+    On any machine with an Apple M1 (or newer) or a GPU, running them locally is faster
     than this hosted API.
 
 ### Sanskrit — `POST /api/tagging/`
@@ -291,7 +291,7 @@ dictionary; `source` names the lexicon and `entry_html` is the formatted entry.
 
 | query parameter | notes |
 |---|---|
-| `query` | **required** — the headword / lemma to look up |
+| `query` | required — the headword / lemma to look up |
 | `min_similarity` | 0–1 fuzzy-match threshold (lower = looser matching) |
 | `max_results` | cap on the number of entries returned |
 
@@ -322,7 +322,7 @@ Input is limited to 100 Chinese characters per request.
 !!! tip "Open weights — run it locally"
     The kundoku model is
     [`buddhist-nlp/kanbun-kundoku-qwen35-0.8b`](https://huggingface.co/buddhist-nlp/kanbun-kundoku-qwen35-0.8b)
-    — a compact 0.8B model. On any machine with an Apple **M1 (or newer)** or a **GPU**, local
+    — a compact 0.8B model. On any machine with an Apple M1 (or newer) or a GPU, local
     inference is faster than this hosted API.
 
 ---
@@ -355,7 +355,7 @@ Returns `{"works": [...], "persons": [...]}` of records whose names/aliases matc
 
 ### A work's full record — `GET /api/relations/work/{id}`
 
-Authors & translators, versions per language, **commentaries**, related works and dates.
+Authors & translators, versions per language, commentaries, related works and dates.
 
 ```bash
 curl https://dharmamitra.org/api/relations/work/toh:D4089
@@ -405,7 +405,7 @@ Every stored parallel (aligned overlap) for one or more segment IDs.
 
 | field | notes |
 |---|---|
-| `segment_nrs` | **required** — array of segment IDs |
+| `segment_nrs` | required — array of segment IDs |
 | `cross_language_only` | bool — return only parallels in a *different* language from the query segment |
 | `target_languages` | array — restrict parallels to these languages (e.g. `["bo","zh"]`) |
 
@@ -436,7 +436,7 @@ curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
 !!! tip "Filters & pagination"
     Prefer the server-side filters — `include_*`/`exclude_*` (JSON arrays of exact
     filenames / categories / collections), `score` (0–100 min) and `par_length` (min length) —
-    over fetching everything. Results are **100 rows per page** (`page` is 0-indexed); page
+    over fetching everything. Results are 100 rows per page (`page` is 0-indexed); page
     through to completion for a whole-corpus survey (or pass `"skip_pagination": true` to get
     every row in one response). Filter values are exact-match, so a wrong id silently yields 0
     rows — confirm it against `menudata` first.
@@ -444,10 +444,10 @@ curl -X POST https://dharmamitra.org/api-db/table-view/table/ \
 ---
 
 !!! info "Tooling"
-    A ready-made **Claude Code agent** that drives these endpoints lives at
+    A ready-made Claude Code agent that drives these endpoints lives at
     [github.com/dharmamitra/dharmamitra-claude-code-agent](https://github.com/dharmamitra/dharmamitra-claude-code-agent).
 
 !!! info "More tools"
-    Dharmamitra also offers the **Explore** research assistant and streaming **chat
-    translation** with grammatical explanation. Some of these require coordination for access —
+    Dharmamitra also offers the Explore research assistant and streaming chat
+    translation with grammatical explanation. Some of these require coordination for access —
     get in touch via the project's contact channels.
