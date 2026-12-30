@@ -319,6 +319,12 @@ curl -X POST https://dharmamitra.org/api-search/kundoku/v1/annotate \
 ```
 Input is limited to 100 Chinese characters per request.
 
+!!! tip "Open weights — run it locally"
+    The kundoku model is
+    [`buddhist-nlp/kanbun-kundoku-qwen35-0.8b`](https://huggingface.co/buddhist-nlp/kanbun-kundoku-qwen35-0.8b)
+    — a compact 0.8B model. On any machine with an Apple **M1 (or newer)** or a **GPU**, local
+    inference is faster than this hosted API.
+
 ---
 
 ## Relations graph — authors, works & commentaries
