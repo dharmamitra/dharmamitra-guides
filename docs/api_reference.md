@@ -116,6 +116,48 @@ curl -X POST https://dharmamitra.org/api-search/primary/ \
 
 ---
 
+## Embeddings — `POST /api-aligner/embed-sentences/`
+
+A good general-purpose sentence-embedding model for **semantic similarity search**, both
+**monolingual and multilingual**, across all four languages (Sanskrit, Pāli, Tibetan, Classical
+Chinese) as well as English. Encode a batch of sentences into dense vectors and compare them by
+cosine similarity — for your own search index, clustering, deduplication, or bitext alignment.
+Vectors are L2-normalised (so a dot product *is* the cosine similarity); the hosted model returns
+**4096-dimensional** embeddings.
+
+| field | values | notes |
+|---|---|---|
+| `sentences` | array of `{text, language}` | **required.** `language` ∈ `sa` · `pa` · `bo` · `zh` · `en` · `hi`. **Public cap: 10 sentences per request.** |
+| `is_query` | bool | **required.** `true` for a search query (uses the asymmetric query-side prompt), `false` for passages you intend to index. |
+| `model` | query parameter, default `qwen35mitra` | the embedding model (the default returns 4096-d vectors). |
+
+```bash
+curl -X POST https://dharmamitra.org/api-aligner/embed-sentences/ \
+  -H 'Content-Type: application/json' \
+  -d '{"sentences": [{"text": "dharmo rakṣati rakṣitaḥ", "language": "sa"},
+                     {"text": "The dharma protects those who protect it", "language": "en"}],
+       "is_query": false}'
+```
+```json
+{"embeddings": [[0.013, -0.027, "…"], [0.009, -0.031, "…"]]}
+```
+
+!!! note "Public limits"
+    Public use is rate-limited to **20 requests/minute per IP** and **10 sentences per request**.
+    For larger batches, run the open-weight model locally (below).
+
+!!! tip "Open weights — run it locally"
+    The hosted API serves the **9B** model; smaller and task-specific variants are also published:
+
+    - [`buddhist-nlp/mitra-qwen35-embedder`](https://huggingface.co/buddhist-nlp/mitra-qwen35-embedder) — **9B**, the model behind this endpoint (4096-d).
+    - [`buddhist-nlp/mitra-qwen35-2b-embedder`](https://huggingface.co/buddhist-nlp/mitra-qwen35-2b-embedder) — a smaller **2B** version.
+    - [`buddhist-nlp/mitra-qwen35-2b-embedder-sentence-alignment`](https://huggingface.co/buddhist-nlp/mitra-qwen35-2b-embedder-sentence-alignment) — **2B**, specifically optimised for bitext alignment.
+
+    On any machine with an Apple **M1 (or newer)** or a **GPU**, local inference is faster than this
+    hosted API — and free of the public batch/rate caps.
+
+---
+
 ## OCR — `POST /api-search/ocr/` (async)
 
 High-quality OCR for Tibetan (dbu-can and dbu-med, pecha and modern print) and for Sanskrit /
