@@ -9,7 +9,7 @@ Dharmamitra develops and hosts large-scale datasets that are essential for train
 **[MITRA-parallel](https://github.com/dharmamitra/mitra-parallel)** is a large-scale, sentence-aligned parallel corpus for Sanskrit, Buddhist Chinese, and Tibetan. It contains **1.74 million parallel sentence pairs** and is designed to support research in machine translation and semantic retrieval.
 
 -   **Publication (currently under preperation)**: *MITRA: A Large-Scale Parallel Corpus and Multilingual Pretrained Language Model for Machine Translation and Semantic Retrieval for Pāli, Sanskrit, Buddhist Chinese, and Tibetan*
--   **License**: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+-   **License**: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 -   **Repository**: [dharmamitra/mitra-parallel](https://github.com/dharmamitra/mitra-parallel)
 
 ---
