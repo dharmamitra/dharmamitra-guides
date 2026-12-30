@@ -33,7 +33,7 @@ The source text collections behind [DharmaNexus](dharmanexus.md) and [MITRA Sear
 [dharmamitra/dharmanexus-sanskrit](https://github.com/dharmamitra/dharmanexus-sanskrit) aggregates Sanskrit texts from GRETIL, the Digital Sanskrit Buddhist Canon, Muktabodha and the ilx_skt meta-repository, catalogued hierarchically (collection → category → author → title) with segments, translations, prosopographical data and metadata.
 
 -   **Format**: JSON
--   **License**: individual source licenses are respected (e.g. ilx_skt TEI markup is CC BY 4.0)
+-   **License**: individual source licenses are respected (ilx_skt TEI markup is CC BY 4.0)
 -   **Repository**: [dharmamitra/dharmanexus-sanskrit](https://github.com/dharmamitra/dharmanexus-sanskrit)
 
 #### Pāli
